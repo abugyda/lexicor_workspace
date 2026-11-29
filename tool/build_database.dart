@@ -1,104 +1,174 @@
-// tool/build_database.dart
+// Builds Lexicor's edition databases from an Open English WordNet SQLite file
+// (https://github.com/x-englishwordnet/sqlite).
 //
-// Usage:
-//   dart run tool/build_database.dart <path_to_oewn.sqlite>           # light build
-//   dart run tool/build_database.dart <path_to_oewn.sqlite> --full    # full build (with definitions)
-//   dart run tool/build_database.dart <path_to_oewn.sqlite> --all     # both builds
+// Usage (from the workspace root):
+//   dart run tool/build_database.dart <oewn.sqlite> [--edition lite|essential|standard|complete|all]
+//                                                   [--out-dir <dir>]
+//
+// Each edition is built from SQL layers in tool/sql/:
+//   lite      = lite.sql                                         -> packages/lexicor_lite
+//   essential = essential.sql                                    -> packages/lexicor_essential
+//   standard  = essential + relations + definitions              -> packages/lexicor_standard
+//   complete  = essential + relations + definitions + complete   -> packages/lexicor_complete
+//
+// Without --out-dir, databases are written into the packages' lib/assets/.
+// Each build goes to a temporary file first, so a failed build never
+// replaces a working database.
 
 import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
+/// Bump when Lexicor's own schema changes in a way the library must detect.
+const schemaVersion = '1';
+
+final class Edition {
+  const Edition(this.name, this.package, this.layers);
+
+  final String name;
+  final String package;
+  final List<String> layers;
+
+  String get fileName => '$name.sqlite';
+}
+
+const editions = [
+  Edition('lite', 'lexicor_lite', ['lite.sql']),
+  Edition('essential', 'lexicor_essential', ['essential.sql']),
+  Edition('standard', 'lexicor_standard', ['essential.sql', 'relations.sql', 'definitions.sql']),
+  Edition('complete', 'lexicor_complete', [
+    'essential.sql',
+    'relations.sql',
+    'definitions.sql',
+    'complete.sql',
+  ]),
+];
+
 void main(List<String> args) {
-  if (args.isEmpty) {
-    print('Usage: dart run tool/build_database.dart <path_to_oewn.sqlite> [--full|--all]');
-    exit(1);
+  final positional = <String>[];
+  var editionArg = 'all';
+  String? outDir;
+  for (var i = 0; i < args.length; i++) {
+    switch (args[i]) {
+      case '--edition':
+        editionArg = args[++i];
+      case '--out-dir':
+        outDir = args[++i];
+      default:
+        positional.add(args[i]);
+    }
   }
 
-  final sourcePath = args[0];
-  if (!File(sourcePath).existsSync()) {
-    print('Error: Source file not found at $sourcePath');
-    exit(1);
-  }
-
-  final buildFull = args.contains('--full') || args.contains('--all');
-  final buildLight = !args.contains('--full') || args.contains('--all');
-
-  final projectRoot = Directory.current.path;
-
-  if (buildLight) {
-    _build(
-      sourcePath: sourcePath,
-      projectRoot: projectRoot,
-      sqlFile: 'migration.sql',
-      targetName: 'dictionary.sqlite',
-      label: 'Light (no definitions)',
+  if (positional.length != 1) {
+    stderr.writeln(
+      'Usage: dart run tool/build_database.dart <oewn.sqlite> '
+      '[--edition lite|essential|standard|complete|all] [--out-dir <dir>]',
     );
+    exit(64);
   }
 
-  if (buildFull) {
+  final sourcePath = p.absolute(positional.single);
+  if (!File(sourcePath).existsSync()) {
+    stderr.writeln('Error: source database not found at $sourcePath');
+    exit(66);
+  }
+
+  final selected = editionArg == 'all'
+      ? editions
+      : editions.where((edition) => edition.name == editionArg).toList();
+  if (selected.isEmpty) {
+    stderr.writeln(
+      'Error: unknown edition "$editionArg" (lite, essential, standard, complete, all).',
+    );
+    exit(64);
+  }
+
+  final root = Directory.current.path;
+  for (final edition in selected) {
+    final target = outDir == null
+        ? p.join(root, 'packages', edition.package, 'lib', 'assets', edition.fileName)
+        : p.join(outDir, edition.fileName);
     _build(
+      edition: edition,
       sourcePath: sourcePath,
-      projectRoot: projectRoot,
-      sqlFile: 'migration_full.sql',
-      targetName: 'dictionary_full.sqlite',
-      label: 'Full (with definitions)',
+      sqlDir: p.join(root, 'tool', 'sql'),
+      target: target,
     );
   }
 }
 
 void _build({
+  required Edition edition,
   required String sourcePath,
-  required String projectRoot,
-  required String sqlFile,
-  required String targetName,
-  required String label,
+  required String sqlDir,
+  required String target,
 }) {
-  final sqlPath = p.join(projectRoot, 'tool', 'sql', sqlFile);
-  final targetDbPath = p.join(projectRoot, 'lib', 'assets', targetName);
+  final temp = '$target.building';
+  final sourceLabel = p.basenameWithoutExtension(sourcePath);
 
-  print('\n--- Lexicor Database Builder: $label ---');
-  print('Source : $sourcePath');
-  print('Script : $sqlPath');
-  print('Target : $targetDbPath');
+  stdout
+    ..writeln('\n--- Lexicor ${edition.name} edition ---')
+    ..writeln('Source : $sourcePath')
+    ..writeln('Layers : ${edition.layers.join(' + ')}')
+    ..writeln('Target : $target');
 
-  if (!File(sqlPath).existsSync()) {
-    print('Error: SQL migration file not found at $sqlPath');
-    exit(1);
-  }
+  Directory(p.dirname(target)).createSync(recursive: true);
+  if (File(temp).existsSync()) File(temp).deleteSync();
 
-  // Delete existing target to start fresh
-  if (File(targetDbPath).existsSync()) {
-    print('Deleting old target database...');
-    File(targetDbPath).deleteSync();
-  } else {
-    Directory(p.dirname(targetDbPath)).createSync(recursive: true);
-  }
-
-  final db = sqlite3.open(targetDbPath);
-
+  final stopwatch = Stopwatch()..start();
+  final db = sqlite3.open(temp);
   try {
-    print('Attaching source...');
-    db.execute("ATTACH DATABASE '$sourcePath' AS source;");
-
-    print('Reading SQL migration script...');
-    final migrationSql = File(sqlPath).readAsStringSync();
-
-    print('Executing migration (this may take a few seconds)...');
-    db.execute(migrationSql);
-
-    print('Detaching source...');
+    db.execute('ATTACH DATABASE ? AS source;', [sourcePath]);
+    for (final layer in edition.layers) {
+      db.execute(File(p.join(sqlDir, layer)).readAsStringSync());
+    }
     db.execute('DETACH DATABASE source;');
 
-    final size = File(targetDbPath).lengthSync();
-    print('✅ Done! $targetName → ${(size / 1024 / 1024).toStringAsFixed(2)} MB');
-  } catch (e) {
-    print('❌ Error: $e');
-    // Clean up incomplete output
-    if (File(targetDbPath).existsSync()) File(targetDbPath).deleteSync();
+    db.execute(
+      'CREATE TABLE lexicor_metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);',
+    );
+    final insert = db.prepare('INSERT INTO lexicor_metadata (key, value) VALUES (?, ?);');
+    for (final entry in {
+      'edition': edition.name,
+      'source': sourceLabel,
+      'schema_version': schemaVersion,
+    }.entries) {
+      insert.execute([entry.key, entry.value]);
+    }
+    insert.close();
+
+    db
+      ..execute('ANALYZE;')
+      ..execute('VACUUM;')
+      ..execute('PRAGMA journal_mode = DELETE;');
+  } on Object catch (error) {
+    db.close();
+    if (File(temp).existsSync()) File(temp).deleteSync();
+    stderr.writeln('Error building ${edition.name}: $error');
     exit(1);
-  } finally {
-    db.dispose();
+  }
+  db.close();
+
+  _replace(temp, target);
+  final size = File(target).lengthSync() / 1024 / 1024;
+  stdout.writeln(
+    'Done: ${p.basename(target)} ${size.toStringAsFixed(1)} MB '
+    'in ${(stopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1)}s',
+  );
+}
+
+/// Moves [temp] over [target]. On Windows, antivirus or IDE indexers often hold
+/// a just-written file open for a moment, so retry briefly before giving up.
+void _replace(String temp, String target) {
+  for (var attempt = 1; ; attempt++) {
+    try {
+      if (File(target).existsSync()) File(target).deleteSync();
+      File(temp).renameSync(target);
+      return;
+    } on FileSystemException {
+      if (attempt == 20) rethrow;
+      sleep(const Duration(milliseconds: 250));
+    }
   }
 }

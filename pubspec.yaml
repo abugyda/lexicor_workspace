@@ -1,52 +1,52 @@
-name: lexicor
-description: >-
-  An optimized, strictly typed, offline interface for the Open English WordNet database.
-  Supports lightweight (no definitions) and full (with definitions) modes.
-version: 0.2.0
-
-repository: https://github.com/puntbyte/lexicor
-homepage: https://github.com/puntbyte/lexicor
-issue_tracker: https://github.com/puntbyte/lexicor/issues
-topics:
-  - wordnet
-  - dictionary
-  - nlp
-  - semantics
-  - thesaurus
+name: lexicor_workspace
+publish_to: none
 
 environment:
   sdk: ^3.14.0
 
-flutter:
-  assets:
-    - lib/assets/dictionary.sqlite
-    - lib/assets/dictionary_full.sqlite
+workspace:
+  - packages/lexicor
+  - packages/lexicor_lite
+  - packages/lexicor_essential
+  - packages/lexicor_standard
+  - packages/lexicor_complete
 
-dependencies:
-  meta: ^1.18.0
-  # 2.x is allowed because it has no build hooks: Dart analyzer plugins (and
-  # other AOT tools) can't compile packages with hooks. 2.x loads the system
-  # SQLite library; 3.x bundles its own. The APIs Lexicor uses exist in both.
-  sqlite3: ">=2.9.4 <4.0.0"
-
+# Used by tool/build_database.dart only. The builder uses sqlite3 3.x (bundled
+# SQLite) so every edition is built with the same SQLite version.
 dev_dependencies:
   melos: ^8.10.1
   path: ^1.9.1
-  test: ^1.30.0
+  sqlite3: ^3.9.2
   very_good_analysis: ^11.0.0
 
 melos:
-  useRootAsPackage: true
-
   scripts:
     build:
-      description: Build light database (no definitions, ~28 MB)
-      run: dart run tool/build_database.dart tool/db/oewn.sqlite
+      description: Build all four editions from tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite
+      run: dart run tool/build_database.dart tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite
 
-    build:full:
-      description: Build full database (definitions + examples, ~40 MB)
-      run: dart run tool/build_database.dart tool/db/oewn.sqlite --full
+    build:lite:
+      description: Build the lite edition (packages/lexicor_lite)
+      run: dart run tool/build_database.dart tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite --edition lite
 
-    build:all:
-      description: Build both databases
-      run: dart run tool/build_database.dart tool/db/oewn.sqlite --all
+    build:essential:
+      description: Build the essential edition (packages/lexicor_essential)
+      run: dart run tool/build_database.dart tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite --edition essential
+
+    build:standard:
+      description: Build the standard edition (packages/lexicor_standard)
+      run: dart run tool/build_database.dart tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite --edition standard
+
+    build:complete:
+      description: Build the complete edition (packages/lexicor_complete)
+      run: dart run tool/build_database.dart tool/db/oewn-plus-2026-sqlite-3.0.1.sqlite --edition complete
+
+    analyze:
+      description: Analyze every package
+      run: dart analyze .
+
+    test:
+      description: Run tests in every package that has them
+      run: melos exec --fail-fast -- dart test
+      packageFilters:
+        dirExists: test

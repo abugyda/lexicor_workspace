@@ -1,0 +1,46 @@
+# lexicor_lite
+
+The **lite** edition database (2.8 MB) for [Lexicor](https://pub.dev/packages/lexicor), the
+offline Open English WordNet library for Dart.
+
+This package contains only data; the API is in `lexicor`. It provides:
+
+- Parts of speech for every word (`partsOfSpeech()`)
+- Lemmatization, regular and irregular (`lemmatize()`)
+
+Good for: Spell and grammar tools, code linters (such as archlint), mobile apps that only need word classes.
+
+## Usage
+
+```yaml
+dependencies:
+  lexicor: ^0.3.0
+  lexicor_lite: ^0.3.0
+```
+
+```dart
+import 'package:lexicor/lexicor.dart';
+
+// Opens the installed edition; pass `edition:` to choose one explicitly.
+final lexicor = await Lexicor.init(edition: DictionaryEdition.lite);
+```
+
+## Editions
+
+Each edition includes everything in the one above it. Add exactly one.
+
+| Package | Size | Contents |
+|---|---|---|
+| `lexicor_lite` | 2.8 MB | word classes and morphology only |
+| `lexicor_essential` | 19.5 MB | words, senses, parts of speech, domains and morphology |
+| `lexicor_standard` | 37.7 MB | relations, definitions and usage examples |
+| `lexicor_complete` | 56.0 MB | everything Open English WordNet provides |
+
+See the [Lexicor README](https://pub.dev/packages/lexicor) for the full API and for Flutter setup.
+
+## License
+
+The Dart code is MIT licensed. The database is derived from the
+[Open English WordNet](https://en-word.net/) and licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): apps that ship it must credit the
+Open English WordNet project, for example in an About or Licenses screen.

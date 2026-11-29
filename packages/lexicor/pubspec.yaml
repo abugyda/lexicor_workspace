@@ -1,0 +1,31 @@
+name: lexicor
+description: >-
+  An optimized, strictly typed, offline interface for the Open English WordNet database.
+  Code only: add one edition package (lexicor_lite, lexicor_essential, lexicor_standard or
+  lexicor_complete) for the data.
+version: 0.3.0
+
+repository: https://github.com/puntbyte/lexicor/tree/master/packages/lexicor
+homepage: https://github.com/puntbyte/lexicor
+issue_tracker: https://github.com/puntbyte/lexicor/issues
+topics:
+  - wordnet
+  - dictionary
+  - nlp
+  - semantics
+  - thesaurus
+
+environment:
+  sdk: ^3.14.0
+
+resolution: workspace
+
+dependencies:
+  meta: ^1.18.0
+  # 2.x is allowed because it has no build hooks: Dart analyzer plugins (and
+  # other AOT tools) can't compile packages with hooks. 2.x loads the system
+  # SQLite library; 3.x bundles its own. The APIs Lexicor uses exist in both.
+  sqlite3: ">=2.9.4 <4.0.0"
+
+dev_dependencies:
+  test: ^1.30.0
