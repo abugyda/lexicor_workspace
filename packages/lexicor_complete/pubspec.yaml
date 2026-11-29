@@ -1,7 +1,7 @@
 name: lexicor_complete
 description: >-
-  The complete edition database for Lexicor: Open English WordNet with everything Open English WordNet provides.
-  Add it next to the lexicor package.
+  Complete edition of the Open English WordNet database for Lexicor: every OEWN field, including 
+  pronunciations, sense frequencies, verb frames and Wikidata links.
 version: 0.3.0
 
 repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor_complete

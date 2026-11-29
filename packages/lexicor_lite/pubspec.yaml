@@ -1,7 +1,7 @@
 name: lexicor_lite
 description: >-
-  The lite edition database for Lexicor: Open English WordNet with word classes and morphology only.
-  Add it next to the lexicor package.
+  Lite edition of the Open English WordNet database for Lexicor: parts of speech and lemmatization 
+  for English words in a compact 2.9 MB package.
 version: 0.3.0
 
 repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor_lite

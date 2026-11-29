@@ -1,7 +1,7 @@
 name: lexicor_essential
 description: >-
-  The essential edition database for Lexicor: Open English WordNet with words, senses, parts of speech, domains and morphology.
-  Add it next to the lexicor package.
+  Essential edition of the Open English WordNet database for Lexicor: word senses, synonyms and 
+  lexical domains, with parts of speech and lemmatization.
 version: 0.3.0
 
 repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor_essential

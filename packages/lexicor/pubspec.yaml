@@ -1,8 +1,7 @@
 name: lexicor
 description: >-
-  An optimized, strictly typed, offline interface for the Open English WordNet database.
-  Code only: add one edition package (lexicor_lite, lexicor_essential, lexicor_standard or
-  lexicor_complete) for the data.
+  Fast, strongly typed, offline access to Open English WordNet for Dart: word senses, synonyms, 
+  definitions, semantic relations and lemmatization, backed by SQLite.
 version: 0.3.0
 
 repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor

@@ -1,7 +1,7 @@
 name: lexicor_standard
 description: >-
-  The standard edition database for Lexicor: Open English WordNet with relations, definitions and usage examples.
-  Add it next to the lexicor package.
+  Standard edition of the Open English WordNet database for Lexicor: definitions, usage examples 
+  and word relations such as hypernyms, meronyms and antonyms.
 version: 0.3.0
 
 repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor_standard
