@@ -1,0 +1,2 @@
+# Shares the workspace lint and formatter settings.
+include: ../../analysis_options.yaml

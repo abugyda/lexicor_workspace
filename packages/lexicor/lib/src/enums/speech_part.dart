@@ -3,7 +3,13 @@
 /// Each enum value maps to a single-character id used in WordNet-style datasets and includes a
 /// human-friendly label. These are the basic parts of speech you'll encounter when working with
 /// meanings/concepts.
-enum SpeechPart {
+enum SpeechPart(
+  /// The single-character ID stored in the database.
+  final String id,
+
+  /// A human-readable label.
+  final String label,
+) {
   /// Words that describe qualities or attributes (e.g. "big", "happy", "blue").
   adjective('a', 'adjective'),
 
@@ -19,14 +25,6 @@ enum SpeechPart {
 
   /// Action or state words (e.g. "run", "be", "think").
   verb('v', 'verb');
-
-  /// The single-character ID stored in the database.
-  final String id;
-
-  /// A human-readable label.
-  final String label;
-
-  const SpeechPart(this.id, this.label);
 
   // O(1) Lookup Map
   static final Map<String, SpeechPart> _byId = {for (var part in SpeechPart.values) part.id: part};

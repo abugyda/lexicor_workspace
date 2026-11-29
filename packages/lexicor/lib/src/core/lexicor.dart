@@ -1,4 +1,6 @@
-// lib/src/core/lexicor.dart
+// sqlite3 3.x deprecates dispose() in favour of close(), but close() doesn't
+// exist in 2.x, which analyzer plugins such as archlint must use.
+// ignore_for_file: deprecated_member_use
 
 import 'dart:io';
 
@@ -21,18 +23,14 @@ import 'package:sqlite3/sqlite3.dart';
 /// // Or choose one explicitly.
 /// final lexicor = await Lexicor.init(edition: DictionaryEdition.standard);
 /// ```
-class Lexicor {
-  final LexicorService _service;
-
-  Lexicor._(this._service);
-
+class Lexicor._(final LexicorService _service) {
   /// The Lexicor database schema this version of the library reads. Databases
   /// record theirs in `lexicor_metadata.schema_version`.
   static const supportedSchemaVersion = '1';
 
   /// Editions in the order [init] tries them when no edition is given:
   /// the richest one installed wins.
-  static const _detectionOrder = [
+  static const List<DictionaryEdition> _detectionOrder = [
     DictionaryEdition.complete,
     DictionaryEdition.standard,
     DictionaryEdition.essential,
@@ -67,18 +65,19 @@ class Lexicor {
     // Always open in read-only mode — we never modify the bundled asset.
     final diskDb = sqlite3.open(path, mode: OpenMode.readOnly);
 
-    if (mode == StorageMode.onDisk) return _open(diskDb);
+    if (mode == StorageMode.onDisk) return Lexicor._open(diskDb);
 
     // Memory mode: copy disk → RAM, then release the disk handle.
+    final memDb = sqlite3.openInMemory();
     try {
-      final memDb = sqlite3.openInMemory();
       await diskDb.backup(memDb, nPage: -1).drain.call();
-      diskDb.dispose();
-      return _open(memDb);
-    } catch (e) {
-      diskDb.dispose();
+    } on Object {
+      memDb.dispose();
       rethrow;
+    } finally {
+      diskDb.dispose();
     }
+    return Lexicor._open(memDb);
   }
 
   /// Opens the Lexicor engine synchronously, reading from disk
@@ -89,12 +88,12 @@ class Lexicor {
   /// the database is not copied into memory.
   ///
   /// Parameters and exceptions are the same as for [init].
-  factory Lexicor.openSync({DictionaryEdition? edition, String? customPath}) {
+  factory openSync({DictionaryEdition? edition, String? customPath}) {
     final path = customPath ?? _bundledAssetPath(edition);
-    return _open(sqlite3.open(path, mode: OpenMode.readOnly));
+    return Lexicor._open(sqlite3.open(path, mode: OpenMode.readOnly));
   }
 
-  static Lexicor _open(Database db) {
+  factory _open(Database db) {
     final service = LexicorService(db);
     final schema = service.metadata['schema_version'];
     if (schema != null && schema != supportedSchemaVersion) {
@@ -108,8 +107,9 @@ class Lexicor {
   }
 
   static String _bundledAssetPath(DictionaryEdition? edition) {
+    final locator = AssetLocator();
     for (final candidate in edition == null ? _detectionOrder : [edition]) {
-      final path = locatePackageAsset(candidate.packageName, candidate.fileName);
+      final path = locator.locate(candidate.packageName, candidate.fileName);
       if (path != null) return path;
     }
 

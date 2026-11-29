@@ -5,11 +5,7 @@ environment:
   sdk: ^3.14.0
 
 workspace:
-  - packages/lexicor
-  - packages/lexicor_lite
-  - packages/lexicor_essential
-  - packages/lexicor_standard
-  - packages/lexicor_complete
+  - packages/*
 
 # Used by tool/build_database.dart only. The builder uses sqlite3 3.x (bundled
 # SQLite) so every edition is built with the same SQLite version.

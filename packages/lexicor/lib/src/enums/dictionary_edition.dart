@@ -8,7 +8,13 @@
 /// | [essential]   | `lexicor_essential` | concepts (synsets), domains, synonyms                 |
 /// | [standard]    | `lexicor_standard`  | relations, definitions, usage examples                |
 /// | [complete]    | `lexicor_complete`  | pronunciations, capitalisation, sense keys and frequencies, ILI/Wikidata links, verb frames, usage notes |
-enum DictionaryEdition {
+enum DictionaryEdition(
+  /// The package that ships this edition's database.
+  final String packageName,
+
+  /// The database file name under the package's `lib/assets/` folder.
+  final String fileName,
+) {
   /// Parts of speech and morphology only: `Lexicor.partsOfSpeech` and
   /// `Lexicor.lemmatize`. Has no concepts, so `Lexicor.lookup` is
   /// unavailable. Requires the `lexicor_lite` package.
@@ -26,14 +32,6 @@ enum DictionaryEdition {
   /// Standard plus everything else Open English WordNet provides.
   /// Requires the `lexicor_complete` package.
   complete('lexicor_complete', 'complete.sqlite');
-
-  const DictionaryEdition(this.packageName, this.fileName);
-
-  /// The package that ships this edition's database.
-  final String packageName;
-
-  /// The database file name under the package's `lib/assets/` folder.
-  final String fileName;
 
   /// Parses an edition name (`lite`, `essential`, `standard`, `complete`);
   /// `null` if unknown.

@@ -1,4 +1,5 @@
-// example/benchmark.dart
+// dispose() works with both sqlite3 2.x and 3.x (close() is 3.x only).
+// ignore_for_file: deprecated_member_use
 
 import 'dart:io';
 import 'dart:isolate';
@@ -39,14 +40,14 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
   // 2. Open disk DB (Read-Only to ensure no modifications)
   final diskDb = sqlite3.open(dbPath, mode: OpenMode.readOnly);
 
-  Database activeDb = diskDb;
+  var activeDb = diskDb;
 
   // 3. Handle Memory Mode
   if (loadInMemory) {
     final memoryDb = sqlite3.openInMemory();
     try {
       // Copy all pages (-1) and await the stream
-      await diskDb.backup(memoryDb, nPage: -1).drain();
+      await diskDb.backup(memoryDb, nPage: -1).drain<void>();
 
       // Close disk handle immediately to free resources
       diskDb.dispose();
@@ -87,7 +88,7 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
 
     // === Benchmark 1: Raw Count (Engine Speed) ===
     final countSw = Stopwatch()..start();
-    int totalCountResults = 0;
+    var totalCountResults = 0;
 
     for (var i = 0; i < iterations; i++) {
       final rows = countStmt.select([testWord]);
@@ -95,17 +96,17 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
     }
 
     countSw.stop();
-    final avgCountUs = (countSw.elapsedMicroseconds / iterations);
+    final avgCountUs = countSw.elapsedMicroseconds / iterations;
 
     print(
       'Raw COUNT(*) : $iterations iterations, '
       '${countSw.elapsedMilliseconds} ms '
-      '(avg ${avgCountUs.toStringAsFixed(2)} µs/query)',
+      '(avg ${avgCountUs.toStringAsFixed(2)} µs/query, $totalCountResults rows counted)',
     );
 
     // === Benchmark 2: Full Lookup (Data Access) ===
     final lookupSw = Stopwatch()..start();
-    int totalRows = 0;
+    var totalRows = 0;
 
     for (var i = 0; i < iterations; i++) {
       final rows = lookupStmt.select([testWord]);
@@ -122,12 +123,12 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
     }
 
     lookupSw.stop();
-    final avgLookupUs = (lookupSw.elapsedMicroseconds / iterations);
+    final avgLookupUs = lookupSw.elapsedMicroseconds / iterations;
 
     print(
       'Full Materialize: $iterations iterations, '
       '${lookupSw.elapsedMilliseconds} ms '
-      '(avg ${avgLookupUs.toStringAsFixed(2)} µs/query)',
+      '(avg ${avgLookupUs.toStringAsFixed(2)} µs/query, $totalRows rows read)',
     );
 
     // === Validation ===

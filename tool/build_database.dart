@@ -24,7 +24,7 @@ import 'package:sqlite3/sqlite3.dart';
 const schemaVersion = '1';
 
 final class Edition {
-  const Edition(this.name, this.package, this.layers);
+  const new(this.name, this.package, this.layers);
 
   final String name;
   final String package;
@@ -123,11 +123,11 @@ void _build({
     for (final layer in edition.layers) {
       db.execute(File(p.join(sqlDir, layer)).readAsStringSync());
     }
-    db.execute('DETACH DATABASE source;');
-
-    db.execute(
-      'CREATE TABLE lexicor_metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);',
-    );
+    db
+      ..execute('DETACH DATABASE source;')
+      ..execute(
+        'CREATE TABLE lexicor_metadata (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL);',
+      );
     final insert = db.prepare('INSERT INTO lexicor_metadata (key, value) VALUES (?, ?);');
     for (final entry in {
       'edition': edition.name,

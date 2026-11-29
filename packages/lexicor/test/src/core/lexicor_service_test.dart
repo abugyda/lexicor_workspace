@@ -1,5 +1,3 @@
-// test/src/core/lexicor_service_test.dart
-
 import 'package:lexicor/lexicor.dart';
 import 'package:lexicor/src/core/lexicor_service.dart';
 import 'package:lexicor/src/models/concept.dart';
@@ -183,7 +181,7 @@ void main() {
     test('walks hypernym chain and returns correct depths', () {
       // run(100) --hypernym--> move(101) --hypernym--> locomote(103)
       final concept = service.lookup('run').concepts.first;
-      final chain = service.traverse(concept, RelationType.hypernym, maxDepth: 5);
+      final chain = service.traverse(concept, RelationType.hypernym);
 
       final words = chain.map((r) => r.word).toList();
       expect(words, containsAll(['move', 'locomote']));

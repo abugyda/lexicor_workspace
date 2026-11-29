@@ -4,7 +4,17 @@ import 'package:lexicor/lexicor.dart';
 ///
 /// Domain categories group concepts by topic or field (for example `noun.food` contains
 /// food-related concepts). Descriptions here are user-
-enum DomainCategory {
+enum DomainCategory(
+  /// Numeric id stored in the DB (kept for compatibility).
+  final int id,
+
+  /// Canonical label used by WordNet-style datasets.
+  final String label,
+
+  /// The part of speech whose concepts use this category. Adjective
+  /// satellites use the adjective categories (see [forPart]).
+  final SpeechPart part,
+) {
   /// General adjectives (all kinds of adjective senses).
   adjAll(0, 'adj.all', SpeechPart.adjective),
 
@@ -139,18 +149,6 @@ enum DomainCategory {
 
   /// Adjectives describing people or roles (e.g. "pestilent people" style).
   adjPpl(44, 'adj.ppl', SpeechPart.adjective);
-
-  /// Numeric id stored in the DB (kept for compatibility).
-  final int id;
-
-  /// Canonical label used by WordNet-style datasets.
-  final String label;
-
-  /// The part of speech whose concepts use this category. Adjective
-  /// satellites use the adjective categories (see [forPart]).
-  final SpeechPart part;
-
-  const DomainCategory(this.id, this.label, this.part);
 
   static final Map<int, DomainCategory> _byId = {
     for (var category in DomainCategory.values) category.id: category,

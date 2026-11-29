@@ -1,4 +1,5 @@
-// example/check_db_size.dart
+// dispose() works with both sqlite3 2.x and 3.x (close() is 3.x only).
+// ignore_for_file: deprecated_member_use
 
 import 'dart:isolate';
 
@@ -50,7 +51,7 @@ void _checkTotalSize(Database db) {
       final mb = (row['size_mb'] as double).toStringAsFixed(2);
       print('Physical File Size: $mb MB (${row['size_bytes']} bytes)');
     }
-  } catch (e) {
+  } on SqliteException catch (e) {
     print('Error checking total size: $e');
   }
 }
@@ -84,7 +85,7 @@ void _checkTableSizes(Database db) {
 
       print('${name.padRight(35)} | ${mb.padLeft(10)} | $bytes');
     }
-  } catch (e) {
+  } on SqliteException catch (e) {
     print('⚠️ Could not run `dbstat` query.');
     print('Reason: $e');
     print('NOTE: The `dbstat` virtual table is a compile-time option in SQLite.');

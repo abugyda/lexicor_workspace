@@ -6,18 +6,18 @@ import 'package:meta/meta.dart';
 /// Contains the original query, the morphological forms tried (original first), and the ordered,
 /// deduplicated list of `Concept`s found.
 @immutable
-class LookupResult {
+class const LookupResult({
   /// Original query text passed to [Lexicor.lookup].
-  final String query;
+  required final String query,
 
   /// Morphological forms that were tried, with the original form first.
-  final List<String> resolvedForms;
+  required final List<String> resolvedForms,
 
   /// Ordered, deduplicated `Concept` objects for the query.
-  final List<Concept> concepts;
-
+  required final List<Concept> concepts,
+}) {
   /// Create a new [LookupResult].
-  const LookupResult({required this.query, required this.resolvedForms, required this.concepts});
+  this;
 
   /// `true` when no concepts were found.
   bool get isEmpty => concepts.isEmpty;

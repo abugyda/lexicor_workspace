@@ -3,12 +3,12 @@ import 'package:meta/meta.dart';
 
 /// Wrapper for related-word results for a concept.
 @immutable
-class RelationResult {
+class const RelationResult(
   /// The returned related words (semantic + lexical).
-  final List<RelatedWord> items;
-
+  final List<RelatedWord> items,
+) {
   /// Create a new [RelationResult].
-  const RelationResult(this.items);
+  this;
 
   /// Returns true if no related words were found.
   bool get isEmpty => items.isEmpty;

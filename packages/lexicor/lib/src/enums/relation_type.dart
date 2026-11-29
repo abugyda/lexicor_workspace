@@ -4,7 +4,16 @@
 /// - *semantic* relations connect concepts (e.g. hypernym/hyponym),
 /// - *lexical* relations connect word forms (e.g. antonym).
 /// The labels are short descriptions for quick understanding.
-enum RelationType {
+enum RelationType(
+  /// Numeric DB id for the relation.
+  final int id,
+
+  /// Human-friendly label.
+  final String label, {
+
+  /// Whether the relation is recursive (meaningful to traverse repeatedly).
+  final bool isRecursive = false,
+}) {
   /// Generalization / parent relation: the target is a more general concept
   /// (e.g. "animal" is a hypernym of "dog").
   hypernym(1, 'hypernym', isRecursive: true),
@@ -145,17 +154,6 @@ enum RelationType {
 
   /// Collocation — words that frequently appear together.
   collocation(200, 'collocation');
-
-  /// Numeric DB id for the relation.
-  final int id;
-
-  /// Human-friendly label.
-  final String label;
-
-  /// Whether the relation is recursive (meaningful to traverse repeatedly).
-  final bool isRecursive;
-
-  const RelationType(this.id, this.label, {this.isRecursive = false});
 
   static final Map<int, RelationType> _byId = {for (var type in RelationType.values) type.id: type};
 

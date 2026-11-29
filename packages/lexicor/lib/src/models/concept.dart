@@ -30,25 +30,12 @@ abstract class Concept {
 /// Not exported from `lexicor.dart`. Only [LexicorService] creates instances.
 @internal
 @immutable
-class ConceptImpl implements Concept {
-  final int id;
-
-  @override
-  final SpeechPart part;
-
-  @override
-  final DomainCategory category;
-
-  @override
-  final String? definition;
-
-  const ConceptImpl({
-    required this.id,
-    required this.part,
-    required this.category,
-    this.definition,
-  });
-
+class const ConceptImpl({
+  required final int id,
+  @override required final SpeechPart part,
+  @override required final DomainCategory category,
+  @override final String? definition,
+}) implements Concept {
   @override
   String toString() {
     final defPreview = definition != null
