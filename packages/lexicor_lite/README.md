@@ -1,6 +1,6 @@
 # lexicor_lite
 
-The **lite** edition database (2.8 MB) for [Lexicor](https://pub.dev/packages/lexicor), the
+The **lite** edition database (2.9 MB) for [Lexicor](https://pub.dev/packages/lexicor), the
 offline Open English WordNet library for Dart.
 
 This package contains only data; the API is in `lexicor`. It provides:
@@ -29,12 +29,12 @@ final lexicor = await Lexicor.init(edition: DictionaryEdition.lite);
 
 Each edition includes everything in the one above it. Add exactly one.
 
-| Package | Size | Contents |
+| Package | Size | Includes |
 |---|---|---|
-| `lexicor_lite` | 2.8 MB | word classes and morphology only |
-| `lexicor_essential` | 19.5 MB | words, senses, parts of speech, domains and morphology |
-| `lexicor_standard` | 37.7 MB | relations, definitions and usage examples |
-| `lexicor_complete` | 56.0 MB | everything Open English WordNet provides |
+| `lexicor_lite` | 2.9 MB | parts of speech and lemmatization |
+| `lexicor_essential` | 19.5 MB | + concepts (synsets), domains, synonyms |
+| `lexicor_standard` | 37.7 MB | + relations, definitions, usage examples |
+| `lexicor_complete` | 56.0 MB | + pronunciations, capitalisation, sense keys and frequencies, ILI/Wikidata links, verb frames, usage notes |
 
 See the [Lexicor README](https://pub.dev/packages/lexicor) for the full API and for Flutter setup.
 

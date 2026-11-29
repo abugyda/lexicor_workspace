@@ -1,2 +1,12 @@
-# Shares the workspace lint and formatter settings.
-include: ../../analysis_options.yaml
+# Same settings as the workspace root, kept self-contained so the file still
+# works in the published package (a relative include would point outside it).
+include: package:very_good_analysis/analysis_options.yaml
+
+formatter:
+  page_width: 100
+
+linter:
+  rules:
+    sort_constructors_first: false
+    public_member_api_docs: true
+    lines_longer_than_80_chars: false

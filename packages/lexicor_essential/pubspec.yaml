@@ -17,6 +17,9 @@ environment:
 
 resolution: workspace
 
+dev_dependencies:
+  very_good_analysis: ^11.0.0
+
 # Data-only package: it holds the database and has no dependencies, so apps
 # download and bundle only the edition they add.
 flutter:
