@@ -1,5 +1,3 @@
-// lib/src/results/lookup_result.dart
-
 import 'package:lexicor/lexicor.dart';
 import 'package:meta/meta.dart';
 
@@ -19,11 +17,7 @@ class LookupResult {
   final List<Concept> concepts;
 
   /// Create a new [LookupResult].
-  const LookupResult({
-    required this.query,
-    required this.resolvedForms,
-    required this.concepts,
-  });
+  const LookupResult({required this.query, required this.resolvedForms, required this.concepts});
 
   /// `true` when no concepts were found.
   bool get isEmpty => concepts.isEmpty;

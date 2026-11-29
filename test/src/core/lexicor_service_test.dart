@@ -40,6 +40,38 @@ void main() {
       expect(result.concepts.any((c) => (c as ConceptImpl).id == 100), isTrue);
     });
 
+    test('resolves regular inflections via suffix rules', () {
+      expect(service.lookup('users').resolvedForms, ['users', 'user']);
+      expect(service.lookup('boxes').resolvedForms, contains('box'));
+      expect(service.lookup('baked').resolvedForms, contains('bake'));
+      expect(service.lookup('flies').resolvedForms, contains('fly'));
+      expect(service.lookup('runs').concepts.first.part, SpeechPart.verb);
+    });
+
+    test('resolves comparative adjectives, including satellites', () {
+      expect(service.lookup('faster').resolvedForms, contains('fast'));
+      expect(service.lookup('tallest').concepts, isNotEmpty);
+    });
+
+    test('combines analyses across parts of speech', () {
+      // 'loading' is a noun lemma itself and also inflects the verb 'load'.
+      final result = service.lookup('loading');
+      expect(result.resolvedForms, containsAll(['loading', 'load']));
+      expect(result.concepts.map((c) => c.part), containsAll([SpeechPart.noun, SpeechPart.verb]));
+    });
+
+    test('does not strip words that are already lemmas', () {
+      // 'seed' is a verb lemma, so the -ed rule must not turn it into 'see'.
+      expect(service.lookup('seed').resolvedForms, ['seed']);
+    });
+
+    test('is case-insensitive', () {
+      final result = service.lookup('Users');
+      expect(result.query, 'Users');
+      expect(result.resolvedForms, ['users', 'user']);
+      expect(result.concepts, isNotEmpty);
+    });
+
     test('returns empty for an unknown word', () {
       final result = service.lookup('xyz');
       expect(result.isEmpty, isTrue);
@@ -174,10 +206,7 @@ void main() {
 
     test('throws ArgumentError for non-recursive relation type', () {
       final concept = service.lookup('run').concepts.first;
-      expect(
-            () => service.traverse(concept, RelationType.antonym),
-        throwsArgumentError,
-      );
+      expect(() => service.traverse(concept, RelationType.antonym), throwsArgumentError);
     });
 
     test('returns empty list when no relations exist', () {
@@ -243,6 +272,32 @@ void main() {
 
     test('returns original word when no mapping exists', () {
       expect(service.lemmatize('run', SpeechPart.verb), 'run');
+      expect(service.lemmatize('xyzzies', SpeechPart.noun), 'xyzzies');
+    });
+
+    test('applies suffix rules for regular inflections', () {
+      expect(service.lemmatize('users', SpeechPart.noun), 'user');
+      expect(service.lemmatize('boxes', SpeechPart.noun), 'box');
+      expect(service.lemmatize('baked', SpeechPart.verb), 'bake');
+      expect(service.lemmatize('baking', SpeechPart.verb), 'bake');
+      expect(service.lemmatize('flies', SpeechPart.verb), 'fly');
+      expect(service.lemmatize('loading', SpeechPart.verb), 'load');
+      expect(service.lemmatize('faster', SpeechPart.adjective), 'fast');
+      expect(service.lemmatize('taller', SpeechPart.adjectiveSatellite), 'tall');
+    });
+
+    test('rules are POS-specific', () {
+      // 'users' has no verb 'user', so it stays unchanged as a verb.
+      expect(service.lemmatize('users', SpeechPart.verb), 'users');
+    });
+
+    test('keeps a word that is already a lemma of that POS', () {
+      expect(service.lemmatize('seed', SpeechPart.verb), 'seed');
+      expect(service.lemmatize('loading', SpeechPart.noun), 'loading');
+    });
+
+    test('irregular exceptions take precedence over rules', () {
+      expect(service.lemmatize('ran', SpeechPart.verb), 'run');
     });
   });
 
@@ -256,10 +311,7 @@ void main() {
     tearDown(() => service.close());
 
     test('getRelated throws for non-ConceptImpl', () {
-      expect(
-            () => service.getRelated(_FakeConcept()),
-        throwsArgumentError,
-      );
+      expect(() => service.getRelated(_FakeConcept()), throwsArgumentError);
     });
   });
 }

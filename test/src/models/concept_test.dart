@@ -50,10 +50,7 @@ void main() {
         category: DomainCategory.adjAll,
       );
 
-      expect(
-        concept.toString(),
-        'Concept(id: 55, pos: adjective, domain: adj.all)',
-      );
+      expect(concept.toString(), 'Concept(id: 55, pos: adjective, domain: adj.all)');
     });
   });
 }

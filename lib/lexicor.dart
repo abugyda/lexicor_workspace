@@ -1,5 +1,3 @@
-// lib/lexicor.dart
-
 /// Lexicor — WordNet for Dart
 ///
 /// Public re-exports for the package;

@@ -1,5 +1,3 @@
-// lib/src/enums/storage_mode.dart
-
 /// Defines how the Lexicor database is loaded and accessed.
 enum StorageMode {
   /// Loads the entire database into RAM.

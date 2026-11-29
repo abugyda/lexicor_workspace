@@ -98,8 +98,8 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
 
     print(
       'Raw COUNT(*) : $iterations iterations, '
-          '${countSw.elapsedMilliseconds} ms '
-          '(avg ${avgCountUs.toStringAsFixed(2)} µs/query)',
+      '${countSw.elapsedMilliseconds} ms '
+      '(avg ${avgCountUs.toStringAsFixed(2)} µs/query)',
     );
 
     // === Benchmark 2: Full Lookup (Data Access) ===
@@ -125,16 +125,17 @@ Future<void> runBenchmark({required bool loadInMemory}) async {
 
     print(
       'Full Materialize: $iterations iterations, '
-          '${lookupSw.elapsedMilliseconds} ms '
-          '(avg ${avgLookupUs.toStringAsFixed(2)} µs/query)',
+      '${lookupSw.elapsedMilliseconds} ms '
+      '(avg ${avgLookupUs.toStringAsFixed(2)} µs/query)',
     );
 
     // === Validation ===
     final sampleRows = lookupStmt.select([testWord]).take(3).toList();
     if (sampleRows.isNotEmpty) {
-      print('Verified: Found ${sampleRows.length}+ rows for "$testWord" (e.g., ID: ${sampleRows.first['id']})');
+      print(
+        'Verified: Found ${sampleRows.length}+ rows for "$testWord" (e.g., ID: ${sampleRows.first['id']})',
+      );
     }
-
   } finally {
     // 5. Cleanup
     lookupStmt.dispose();

@@ -1,3 +1,38 @@
+## Unreleased
+
+### New features
+- **`Lexicor.openSync({withDefinitions, customPath})`** opens the dictionary
+  synchronously from disk, for callers that can't `await` (such as Dart analyzer
+  rules).
+- **Works in AOT-compiled tools and analyzer plugins.** `sqlite3` 2.x is now
+  allowed (`>=2.9.4 <4.0.0`). Version 2.x has no build hooks, which AOT plugin
+  builds don't support, and loads the system SQLite library (`winsqlite3.dll` on
+  Windows). Apps that use `sqlite3` 3.x keep working unchanged.
+- The bundled asset is now found without `customPath` under AOT too: when
+  `Isolate.resolvePackageUri` returns `null`, Lexicor reads the nearest
+  `.dart_tool/package_config.json` above the running script or working
+  directory.
+
+### Fixes
+- **Regular inflections now resolve.** Morphology previously used only the
+  WordNet irregular-form exception lists (~4.4k forms), so `lookup('users')`,
+  `lookup('fetches')` and `lemmatize('repositories', SpeechPart.noun)` found
+  nothing. Lookup and `lemmatize()` now apply WordNet's Morphy suffix rules for
+  nouns, verbs and adjectives (including satellites), keeping only candidates that
+  exist for that part of speech.
+- `lemmatize()` no longer strips words that are already lemmas of the requested
+  part of speech (`'seed'` stays `'seed'`, not `'see'`).
+- Lookups are now case-insensitive without `COLLATE NOCASE`, which had disabled
+  the `word.text` index and forced a full table scan on every uncached lookup
+  (~5 ms → ~0.1–0.2 ms).
+- The irregular-form exception lists are loaded into memory once at startup
+  instead of being scanned on every lookup.
+
+### Behaviour changes
+- `LookupResult.resolvedForms` now starts with the lowercased query
+  (`lookup('Bank').resolvedForms.first == 'bank'`). `LookupResult.query` still
+  holds the original text.
+
 ## 0.2.0
 
 ### Breaking changes

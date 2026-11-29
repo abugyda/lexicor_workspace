@@ -1,5 +1,3 @@
-// lib/src/models/related_word.dart
-
 import 'package:lexicor/src/core/lexicor.dart';
 import 'package:lexicor/src/enums/relation_type.dart';
 

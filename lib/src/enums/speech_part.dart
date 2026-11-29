@@ -1,5 +1,3 @@
-// lib/src/enums/speech_part.dart
-
 /// Part-of-speech used by Lexicor.
 ///
 /// Each enum value maps to a single-character id used in WordNet-style datasets and includes a
@@ -20,8 +18,7 @@ enum SpeechPart {
   adjectiveSatellite('s', 'adjective satellite'),
 
   /// Action or state words (e.g. "run", "be", "think").
-  verb('v', 'verb')
-  ;
+  verb('v', 'verb');
 
   /// The single-character ID stored in the database.
   final String id;
@@ -32,9 +29,7 @@ enum SpeechPart {
   const SpeechPart(this.id, this.label);
 
   // O(1) Lookup Map
-  static final Map<String, SpeechPart> _byId = {
-    for (var part in SpeechPart.values) part.id: part,
-  };
+  static final Map<String, SpeechPart> _byId = {for (var part in SpeechPart.values) part.id: part};
 
   /// Look up the enum by its database ID.
   ///

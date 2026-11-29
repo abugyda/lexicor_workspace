@@ -1,5 +1,3 @@
-// lib/src/enums/domain_category.dart
-
 import 'package:lexicor/lexicor.dart';
 
 /// Topical or semantic domains for concepts.
@@ -140,8 +138,7 @@ enum DomainCategory {
   verbWeather(43, 'verb.weather', SpeechPart.verb),
 
   /// Adjectives describing people or roles (e.g. "pestilent people" style).
-  adjPpl(44, 'adj.ppl', SpeechPart.adjective)
-  ;
+  adjPpl(44, 'adj.ppl', SpeechPart.adjective);
 
   /// Numeric id stored in the DB (kept for compatibility).
   final int id;

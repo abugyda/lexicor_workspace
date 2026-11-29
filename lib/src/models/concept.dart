@@ -1,5 +1,3 @@
-// lib/src/models/concept.dart
-
 import 'package:lexicor/src/core/lexicor.dart';
 import 'package:lexicor/src/core/lexicor_service.dart';
 import 'package:lexicor/src/enums/domain_category.dart';

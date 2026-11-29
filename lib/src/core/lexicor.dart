@@ -1,9 +1,9 @@
 // lib/src/core/lexicor.dart
 
 import 'dart:io';
-import 'dart:isolate';
 
 import 'package:lexicor/lexicor.dart';
+import 'package:lexicor/src/core/asset_locator.dart';
 import 'package:lexicor/src/core/lexicor_service.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -42,23 +42,7 @@ class Lexicor {
     bool withDefinitions = false,
     String? customPath,
   }) async {
-    String path;
-
-    if (customPath != null) {
-      path = customPath;
-    } else {
-      final assetName = withDefinitions ? 'dictionary_full.sqlite' : 'dictionary.sqlite';
-      final uri = await Isolate.resolvePackageUri(
-        Uri.parse('package:lexicor/assets/$assetName'),
-      );
-      if (uri == null) {
-        throw FileSystemException(
-          "Could not find package asset '$assetName'. "
-          "If running in Flutter, copy the asset and pass its path via 'customPath'.",
-        );
-      }
-      path = uri.toFilePath();
-    }
+    final path = customPath ?? _bundledAssetPath(withDefinitions: withDefinitions);
 
     // Always open in read-only mode — we never modify the bundled asset.
     final diskDb = sqlite3.open(path, mode: OpenMode.readOnly);
@@ -79,13 +63,41 @@ class Lexicor {
     }
   }
 
+  /// Opens the Lexicor engine synchronously, reading from disk
+  /// ([StorageMode.onDisk]).
+  ///
+  /// Use this where `await` is not possible, such as inside analyzer rules,
+  /// which run synchronously. Opening is fast (a few milliseconds) because
+  /// the database is not copied into memory.
+  ///
+  /// Parameters and exceptions are the same as for [init].
+  factory Lexicor.openSync({bool withDefinitions = false, String? customPath}) {
+    final path = customPath ?? _bundledAssetPath(withDefinitions: withDefinitions);
+    final db = sqlite3.open(path, mode: OpenMode.readOnly);
+    return Lexicor._(LexicorService(db, withDefinitions: withDefinitions));
+  }
+
+  static String _bundledAssetPath({required bool withDefinitions}) {
+    final assetName = withDefinitions ? 'dictionary_full.sqlite' : 'dictionary.sqlite';
+    final path = locateLexicorAsset(assetName);
+    if (path == null) {
+      throw FileSystemException(
+        "Could not find package asset '$assetName'. In Flutter, copy the asset and pass its "
+        "path via 'customPath'. In AOT-compiled tools, run with a "
+        '.dart_tool/package_config.json above the executable or pass customPath.',
+      );
+    }
+    return path;
+  }
+
   // ---------------------------------------------------------------------------
   // Core API
   // ---------------------------------------------------------------------------
 
   /// Looks up [word] and returns a [LookupResult].
   ///
-  /// Morphology is resolved automatically — *"ran"* also matches *"run"*.
+  /// Matching is case-insensitive and morphology is resolved automatically —
+  /// *"ran"* also matches *"run"*, *"users"* also matches *"user"*.
   /// Results are LRU-cached so repeated lookups for the same word are free.
   ///
   /// [Concept.definition] is populated only when the instance was created
@@ -143,11 +155,8 @@ class Lexicor {
   /// ```
   ///
   /// Throws [ArgumentError] if [type] is not a recursive relation.
-  List<RelatedWord> traverse(
-    Concept concept,
-    RelationType type, {
-    int maxDepth = 5,
-  }) => _service.traverse(concept, type, maxDepth: maxDepth);
+  List<RelatedWord> traverse(Concept concept, RelationType type, {int maxDepth = 5}) =>
+      _service.traverse(concept, type, maxDepth: maxDepth);
 
   /// Returns usage example sentences for [concept].
   ///
@@ -168,9 +177,15 @@ class Lexicor {
 
   /// Returns the base lemma of [word] for a specific [pos].
   ///
+  /// Irregular forms come from the WordNet exception lists; regular forms are
+  /// resolved with WordNet's suffix rules. A word that is already a lemma of
+  /// [pos] is returned unchanged. Falls back to [word] when nothing matches.
+  ///
   /// ```dart
-  /// lexicor.lemmatize('ran', SpeechPart.verb);        // 'run'
-  /// lexicor.lemmatize('better', SpeechPart.adjective); // 'good'
+  /// lexicor.lemmatize('ran', SpeechPart.verb);          // 'run'
+  /// lexicor.lemmatize('better', SpeechPart.adjective);  // 'good'
+  /// lexicor.lemmatize('repositories', SpeechPart.noun); // 'repository'
+  /// lexicor.lemmatize('seed', SpeechPart.verb);         // 'seed'
   /// ```
   ///
   /// For general use, prefer [lookup] which handles lemmatisation

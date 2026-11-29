@@ -1,5 +1,3 @@
-// lib/src/results/relation_result.dart
-
 import 'package:lexicor/lexicor.dart';
 import 'package:meta/meta.dart';
 
@@ -19,8 +17,7 @@ class RelationResult {
   bool get isNotEmpty => items.isNotEmpty;
 
   /// Returns a list filtered by a specific relationship type.
-  List<RelatedWord> byType(RelationType type) =>
-      items.where((word) => word.type == type).toList();
+  List<RelatedWord> byType(RelationType type) => items.where((word) => word.type == type).toList();
 
   /// Filters the results to only semantic relations (Concept-to-Concept).
   List<RelatedWord> get semantic => items.where((word) => word.isSemantic).toList();

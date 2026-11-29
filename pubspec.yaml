@@ -15,7 +15,7 @@ topics:
   - thesaurus
 
 environment:
-  sdk: ^3.10.0
+  sdk: ^3.14.0
 
 flutter:
   assets:
@@ -23,14 +23,17 @@ flutter:
     - lib/assets/dictionary_full.sqlite
 
 dependencies:
-  meta: ^1.16.0
-  sqlite3: ^3.0.0
+  meta: ^1.18.0
+  # 2.x is allowed because it has no build hooks: Dart analyzer plugins (and
+  # other AOT tools) can't compile packages with hooks. 2.x loads the system
+  # SQLite library; 3.x bundles its own. The APIs Lexicor uses exist in both.
+  sqlite3: ">=2.9.4 <4.0.0"
 
 dev_dependencies:
-  melos: ^7.3.0
+  melos: ^8.10.1
   path: ^1.9.1
-  test: ^1.26.0
-  very_good_analysis: ^10.1.0
+  test: ^1.30.0
+  very_good_analysis: ^11.0.0
 
 melos:
   useRootAsPackage: true

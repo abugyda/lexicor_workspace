@@ -1,5 +1,3 @@
-// lib/src/enums/relation_type.dart
-
 /// Types of lexical and semantic relations between concepts and words.
 ///
 /// These correspond to common relation types in lexical resources:
@@ -146,8 +144,7 @@ enum RelationType {
   bodyPart(170, 'body part'),
 
   /// Collocation — words that frequently appear together.
-  collocation(200, 'collocation')
-  ;
+  collocation(200, 'collocation');
 
   /// Numeric DB id for the relation.
   final int id;
@@ -160,9 +157,7 @@ enum RelationType {
 
   const RelationType(this.id, this.label, {this.isRecursive = false});
 
-  static final Map<int, RelationType> _byId = {
-    for (var type in RelationType.values) type.id: type,
-  };
+  static final Map<int, RelationType> _byId = {for (var type in RelationType.values) type.id: type};
 
   /// Convert an integer id to a [RelationType].
   /// Throws [ArgumentError] if the id is unknown.

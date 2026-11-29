@@ -26,10 +26,7 @@ void main() {
         return;
       }
 
-      final lexicor = await Lexicor.init(
-        mode: StorageMode.onDisk,
-        customPath: file.path,
-      );
+      final lexicor = await Lexicor.init(mode: StorageMode.onDisk, customPath: file.path);
       addTearDown(lexicor.close);
 
       final result = lexicor.lookup('run');
@@ -48,10 +45,7 @@ void main() {
         return;
       }
 
-      final lexicor = await Lexicor.init(
-        mode: StorageMode.inMemory,
-        customPath: file.path,
-      );
+      final lexicor = await Lexicor.init(mode: StorageMode.inMemory, customPath: file.path);
       addTearDown(lexicor.close);
 
       expect(lexicor.lookup('run').isNotEmpty, isTrue);
@@ -138,10 +132,7 @@ void main() {
         return;
       }
 
-      final lexicor = await Lexicor.init(
-        withDefinitions: true,
-        customPath: file.path,
-      );
+      final lexicor = await Lexicor.init(withDefinitions: true, customPath: file.path);
       addTearDown(lexicor.close);
 
       final result = lexicor.lookup('run');
@@ -157,10 +148,7 @@ void main() {
         return;
       }
 
-      final lexicor = await Lexicor.init(
-        withDefinitions: true,
-        customPath: file.path,
-      );
+      final lexicor = await Lexicor.init(withDefinitions: true, customPath: file.path);
       addTearDown(lexicor.close);
 
       // Not all synsets have examples, so we look for a word known to have some.
@@ -170,6 +158,47 @@ void main() {
       // At least one concept for 'run' should have examples.
       final hasExamples = result.concepts.any((c) => lexicor.examples(c).isNotEmpty);
       expect(hasExamples, isTrue);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Synchronous open and bundled-asset discovery
+  // ---------------------------------------------------------------------------
+  group('Lexicor.openSync', () {
+    test('opens a database synchronously and resolves morphology', () {
+      final file = File(lightDbPath);
+      if (!file.existsSync()) {
+        markTestSkipped('$lightDbPath not found — run `melos run build` first.');
+        return;
+      }
+
+      final lexicor = Lexicor.openSync(customPath: file.path);
+      addTearDown(lexicor.close);
+
+      expect(lexicor.lookup('users').resolvedForms, ['users', 'user']);
+      expect(lexicor.lemmatize('fetches', SpeechPart.verb), 'fetch');
+    });
+
+    test('finds the bundled asset without customPath', () {
+      if (!File(lightDbPath).existsSync()) {
+        markTestSkipped('$lightDbPath not found — run `melos run build` first.');
+        return;
+      }
+
+      final lexicor = Lexicor.openSync();
+      addTearDown(lexicor.close);
+      expect(lexicor.lookup('run').isNotEmpty, isTrue);
+    });
+
+    test('init also finds the bundled asset without customPath', () async {
+      if (!File(lightDbPath).existsSync()) {
+        markTestSkipped('$lightDbPath not found — run `melos run build` first.');
+        return;
+      }
+
+      final lexicor = await Lexicor.init();
+      addTearDown(lexicor.close);
+      expect(lexicor.lookup('run').isNotEmpty, isTrue);
     });
   });
 }

@@ -9,12 +9,14 @@ Powered by an embedded SQLite database — no external APIs, no raw text parsing
 
 ## ✨ Features
 
-- **🚀 Ultra Fast:** Microsecond-level lookups (~20µs on disk). `WITHOUT ROWID`
-  tables, covering indexes, and LRU result caching.
+- **🚀 Ultra Fast:** Sub-millisecond uncached lookups on disk (~0.1–0.2 ms including
+  morphology), and repeated lookups served from cache. `WITHOUT ROWID` tables and
+  covering indexes.
 - **🔒 Strictly Typed:** `Concept`, `SpeechPart`, `RelationType`, `DomainCategory` —
   no magic strings or integers anywhere.
-- **🧠 Morphology Aware:** Automatic stem resolution. *"ran"* → *"run"*,
-  *"better"* → *"good"*.
+- **🧠 Morphology Aware:** WordNet-style lemmatization — regular inflections
+  (*"users"* → *"user"*, *"fetches"* → *"fetch"*, *"happiest"* → *"happy"*) and
+  irregular forms (*"ran"* → *"run"*, *"better"* → *"good"*).
 - **📖 Optional Definitions:** Pass `withDefinitions: true` to get WordNet glosses
   on every concept — or keep the default lightweight build when you don't need them.
 - **🔗 Rich Relations:** Semantic (Concept-to-Concept) and Lexical (Word-to-Word)
@@ -73,7 +75,20 @@ final lexicor = await Lexicor.init(
   mode: StorageMode.inMemory,
   withDefinitions: true,
 );
+
+// Synchronous, from disk — for code that can't await (e.g. analyzer rules)
+final lexicor = Lexicor.openSync();
 ```
+
+#### SQLite library
+
+Lexicor accepts `sqlite3` 2.x or 3.x; pub picks the newest your project allows.
+
+- **3.x** (default) bundles SQLite through a Dart build hook.
+- **2.x** loads the system SQLite instead (`winsqlite3.dll` on Windows,
+  `libsqlite3` on macOS/Linux). Use it where build hooks aren't supported, such
+  as Dart analyzer plugins, by adding `sqlite3: ^2.9.4` to your own
+  dependencies.
 
 | Flag                               | Asset                           | `Concept.definition` | `examples()` | Best for               |
 |------------------------------------|---------------------------------|----------------------|--------------|------------------------|
@@ -170,13 +185,25 @@ results['run']?.concepts.length;
 ### Morphology
 
 ```dart
-// Automatic during lookup:
+// Automatic during lookup (case-insensitive):
 lexicor.lookup('running').resolvedForms; // ['running', 'run']
+lexicor.lookup('Users').resolvedForms;   // ['users', 'user']
+lexicor.lookup('loading').resolvedForms; // ['loading', 'load'] — noun + verb
 
 // Direct lemmatization:
-lexicor.lemmatize('ran', SpeechPart.verb);        // 'run'
-lexicor.lemmatize('better', SpeechPart.adjective); // 'good'
+lexicor.lemmatize('ran', SpeechPart.verb);          // 'run'   (irregular)
+lexicor.lemmatize('better', SpeechPart.adjective);  // 'good'  (irregular)
+lexicor.lemmatize('repositories', SpeechPart.noun); // 'repository'
+lexicor.lemmatize('baking', SpeechPart.verb);       // 'bake'
+lexicor.lemmatize('seed', SpeechPart.verb);         // 'seed' — already a lemma
 ```
+
+Lemmatization follows WordNet's *Morphy* algorithm: irregular forms come from the
+WordNet exception lists, and regular forms are found by stripping suffixes
+(`-s`, `-es`, `-ies`, `-ed`, `-ing`, `-er`, `-est`, …) and keeping only candidates
+that exist in WordNet for that part of speech. A word that is already a lemma of
+the requested part of speech is returned unchanged, so *"seed"* is never stripped
+to *"see"*.
 
 ### Flutter Integration
 

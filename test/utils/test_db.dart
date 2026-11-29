@@ -74,9 +74,33 @@ Database createTestDatabase({bool withSamples = false}) {
     ..execute("INSERT INTO word_morphology VALUES (1,'v',50);")
     // 9. Synonyms — add 'jog' to synset 100 so synonyms returns 2 words
     ..execute("INSERT INTO word VALUES (7,'jog');")
-    ..execute('INSERT INTO sense VALUES (14,7,100,2);');
+    ..execute('INSERT INTO sense VALUES (14,7,100,2);')
+    // 10. Regular-inflection lemmas for suffix-rule morphology.
+    //   user(n) box(n) loading(n) bake(v) fly(v) load(v) seed(v) see(v) tall(s, satellite)
+    ..execute('''
+      INSERT INTO word VALUES
+        (8,'user'),(9,'box'),(10,'loading'),(11,'bake'),(12,'fly'),
+        (13,'load'),(14,'seed'),(15,'see'),(16,'tall');
+    ''')
+    ..execute('''
+      INSERT INTO synset VALUES
+        (300,'n',3,'a person who uses something'),
+        (301,'n',3,'a container'),
+        (302,'n',3,'the labor of loading something'),
+        (303,'v',29,'cook in an oven'),
+        (304,'v',29,'travel through the air'),
+        (305,'v',29,'fill or place a load on'),
+        (306,'v',29,'sow seeds'),
+        (307,'v',29,'perceive by sight'),
+        (308,'s',0,'above average in size');
+    ''')
+    ..execute('''
+      INSERT INTO sense VALUES
+        (30,8,300,1),(31,9,301,1),(32,10,302,1),(33,11,303,1),(34,12,304,1),
+        (35,13,305,1),(36,14,306,1),(37,15,307,1),(38,16,308,1);
+    ''');
 
-  // 10. Sample sentences (only inserted when testing full-DB paths)
+  // 11. Sample sentences (only inserted when testing full-DB paths)
   if (withSamples) {
     db.execute('''
       INSERT INTO sample VALUES
