@@ -4,9 +4,9 @@ description: >-
   Add it next to the lexicor package.
 version: 0.3.0
 
-repository: https://github.com/puntbyte/lexicor/tree/master/packages/lexicor_essential
-homepage: https://github.com/puntbyte/lexicor
-issue_tracker: https://github.com/puntbyte/lexicor/issues
+repository: https://github.com/abugyda/lexicor_workspace/tree/master/packages/lexicor_essential
+homepage: https://github.com/abugyda/lexicor_workspace
+issue_tracker: https://github.com/abugyda/lexicor_workspace/issues
 topics:
   - wordnet
   - dictionary
